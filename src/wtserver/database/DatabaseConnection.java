@@ -27,20 +27,7 @@ public class DatabaseConnection {
     
     public String getResponse(String weburl)
     {
-        String result = "";
-        System.out.println("Webcall " + weburl);
-        try {
-            URL url = new URL(weburl);
-            URLConnection conn = url.openConnection();
-            BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
-            
-            result = br.readLine();
-            
-            br.close();
-        } catch (Exception ex) {
-            System.out.println(ex);
-        }
-        
-        return result;
+        System.out.println("Mock Database: Webcall avoided " + weburl);
+        return "";
     }
 }

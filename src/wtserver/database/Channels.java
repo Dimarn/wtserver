@@ -15,11 +15,11 @@ import java.util.StringTokenizer;
  */
 public class Channels extends DatabaseConnection {
     
-    private String weburl;
+    // private String weburl; // Not used in mock
     
     public Channels()
     {
-        weburl = webserver + "channels.php";
+        // weburl = webserver + "channels.php";
     }
     
     public class Channel {
@@ -46,21 +46,8 @@ public class Channels extends DatabaseConnection {
     {
         ArrayList<Channel> channels = new ArrayList<Channel>();
         
-        String web = weburl + "?req=get";
-        
-        String response = getResponse(web);
-        
-        StringTokenizer st = new StringTokenizer(response, ";");
-        
-        while(st.hasMoreTokens())
-        {
-            String channelName = st.nextToken();
-            String channelPort = st.nextToken();
-            
-            Channel channel = new Channel(channelName, (short) Integer.parseInt(channelPort));
-            
-            channels.add(channel);
-        }
+        // Mock channel
+        channels.add(new Channel("WolfTeam Server 1", (short) 40707));
         
         return channels;
     }
