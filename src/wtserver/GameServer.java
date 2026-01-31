@@ -56,10 +56,18 @@ public class GameServer extends Server {
                     while(true)
                     {
                         Thread.sleep(1000);
-                        for (int i = 0; i < rooms.size(); i++) {
-                            Room room = rooms.get(i);
-                            if (room != null) {
-                                room.process();
+                        synchronized(GameServer.this) {
+                            for (int i = 0; i < rooms.size(); i++) {
+                                Room room = rooms.get(i);
+                                if (room != null) {
+                                    room.process();
+                                    // Cleanup empty rooms safely
+                                    if (room.getNumberOfUsers() == 0) {
+                                        rooms.remove(i);
+                                        i--;
+                                        System.out.println("Removed empty room " + room.getRoomNumber());
+                                    }
+                                }
                             }
                         }
                     }
@@ -575,7 +583,7 @@ public class GameServer extends Server {
             
         }
         
-        public void process()
+        public synchronized void process()
         {
             //Process Timeout
             long currentTime = (System.currentTimeMillis() - roundTime) / 1000;
@@ -784,8 +792,6 @@ public class GameServer extends Server {
             user.setRoomTeam((byte)-1);
             user.setRoomTeamSlot((byte)-1);
             user.setRoomSlotStatus((byte)0);
-            if(nUsers == 0)
-                rooms.remove(this);
             if(getTeamCount(team) == 0)
             {
                 if(team == 2){
@@ -816,7 +822,7 @@ public class GameServer extends Server {
             return newMaster;
         }
         
-        public void startGame()
+        public synchronized void startGame()
         {
             if(gameStarted == false)
             {
@@ -838,7 +844,7 @@ public class GameServer extends Server {
 
         }
         
-        public void startRound()
+        public synchronized void startRound()
         {
             roundTime = System.currentTimeMillis();
             roundStarted = true;
@@ -851,7 +857,7 @@ public class GameServer extends Server {
             gameStarted = false;
         }
         
-        public void endRound(byte winTeam, boolean bEndGame)
+        public synchronized void endRound(byte winTeam, boolean bEndGame)
         {
             if(!roundStarted)
                 return;
@@ -861,7 +867,7 @@ public class GameServer extends Server {
             room.write(endRoundAck);
             EndGameAck endGameAck = new EndGameAck();
             RestartRoundAck restartRoundAck = new RestartRoundAck();
-            Boolean isEndGame = new Boolean(bEndGame);
+            boolean isEndGame = bEndGame;
             deadList.clear();
             if (isEndGame) {
                 endGame();
@@ -870,14 +876,16 @@ public class GameServer extends Server {
             new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {
-                    if (!isEndGame) {
-                        roundStarted = true;
-                        room.write(restartRoundAck);
-                    } else {
-                        room.write(endGameAck);
-                        for (int i = 0; i < users.length; i++) {
-                            if (users[i] != null) {
-                                users[i].setRoomSlotStatus((byte)0);
+                    synchronized(room) {
+                        if (!isEndGame) {
+                            roundStarted = true;
+                            room.write(restartRoundAck);
+                        } else {
+                            room.write(endGameAck);
+                            for (int i = 0; i < users.length; i++) {
+                                if (users[i] != null) {
+                                    users[i].setRoomSlotStatus((byte)0);
+                                }
                             }
                         }
                     }
@@ -885,7 +893,7 @@ public class GameServer extends Server {
             }, 10000);
         }
         
-        public void playerDead(Client c, PlayerDeadAck playerDeadAck)
+        public synchronized void playerDead(Client c, PlayerDeadAck playerDeadAck)
         {
             Room room = this;
             boolean bEndGame = false;
@@ -942,13 +950,13 @@ public class GameServer extends Server {
             users.registerKill(killer_id, dead_id);
         }
         
-        public void plantBomb()
+        public synchronized void plantBomb()
         {
             plantTime = System.currentTimeMillis();
             roundTime = roundTime + 60000;
         }
         
-        public void removeBomb()
+        public synchronized void removeBomb()
         {
             plantTime = 0;
             blueScore++;
@@ -959,7 +967,7 @@ public class GameServer extends Server {
             endRound((byte)2, bEndGame);
         }
         
-        public void changeFlag(byte flag, byte team)
+        public synchronized void changeFlag(byte flag, byte team)
         {
             if(flag >= 0 && flag < 5)
             {
@@ -1035,7 +1043,7 @@ public class GameServer extends Server {
             return password;
         }
         
-        public byte getNumberOfUsers()
+        public synchronized byte getNumberOfUsers()
         {
             return nUsers;
         }

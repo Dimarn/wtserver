@@ -61,10 +61,12 @@ public class Client {
             public void run() {
                 try {
                     startRecieving();
-                } catch (IOException ex) {
-                    System.out.println(ex);
+                } catch (Exception ex) {
+                    System.out.println("Client error: " + ex);
+                    ex.printStackTrace();
+                } finally {
+                    exit();
                 }
-                exit();
             }
         };
         thread.start();
