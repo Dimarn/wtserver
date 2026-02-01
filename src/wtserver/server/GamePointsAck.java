@@ -28,6 +28,11 @@ public class GamePointsAck extends ServerMsg {
     
     public byte [] getData(short seqNum, Client c)
     {
+        return getData(seqNum, c.getUserId());
+    }
+
+    public byte [] getData(short seqNum, int userId)
+    {
         buffer.position(0);
         byte random = (byte) new Random().nextInt();
         addByte(random);
@@ -43,8 +48,7 @@ public class GamePointsAck extends ServerMsg {
         addByte(checksum);
         
         Users users = new Users();
-        users.addPoints(c.getUserId(), 3000, 2500);
-        UserInfo userInfo = users.getUserInfo(c.getUserId());
+        UserInfo userInfo = users.addPoints(userId, 3000, 2500);
         addByte((byte) 0);
 
         addInteger(userInfo.gold);

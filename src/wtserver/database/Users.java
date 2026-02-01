@@ -133,12 +133,13 @@ public class Users extends DatabaseConnection {
         if (dead != null) dead.death++;
     }
 
-    public void addPoints(int user_id, int gold, int gp)
+    public UserInfo addPoints(int user_id, int gold, int gp)
     {
         UserInfo user = getUserInfo(user_id);
         if (user != null) {
             user.gold += gold;
             user.gp += gp;
         }
+        return user;
     }
 }
